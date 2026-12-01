@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+    <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR MONEY, IN BLOOM</div>
+    <h1>Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your personal finance space.</p>
+    <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required></label>
+        <label>Password<input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+        <button class="button button-primary button-wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">New to Petal? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

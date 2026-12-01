@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit expense' if expense else 'Add expense' }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('expenses') }}">Transactions</a> <span>/</span> {{ 'Edit' if expense else 'New expense' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">KEEP YOUR JOURNAL CURRENT</p><h1>{{ 'Edit expense' if expense else 'Add an expense' }}</h1><p class="muted">{{ 'Update the details below.' if expense else 'Capture the details now, and let Petal keep everything organized.' }}</p></div>
+<section class="panel form-panel">
+    <form method="post" class="form-stack expense-entry-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <label>Date<input type="date" name="date" value="{{ expense.date if expense else request.form.get('date', '') }}" required></label>
+            <label>Category<select name="category" required><option value="" disabled {% if not expense and not request.form.get('category') %}selected{% endif %}>Choose a category</option>{% for category in categories %}<option value="{{ category }}" {% if (expense and expense.category == category) or request.form.get('category') == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+            <label class="form-full">Description<input type="text" name="description" maxlength="250" placeholder="e.g. Weekly groceries" value="{{ expense.description if expense else request.form.get('description', '') }}" required></label>
+            <label class="form-full">Amount <span class="label-hint">in Indian rupees (₹)</span><div class="amount-input"><span>₹</span><input type="number" name="amount" min="0.01" max="999999999.99" step="0.01" placeholder="0.00" value="{{ expense.amount if expense else request.form.get('amount', '') }}" required></div></label>
+        </div>
+        <div class="form-actions"><a class="button button-quiet" href="{{ url_for('expenses') }}">Cancel</a><button class="button button-primary" type="submit">{{ 'Save changes' if expense else 'Save expense' }} <span aria-hidden="true">→</span></button></div>
+    </form>
+</section>
+<div class="form-tip"><span>✦</span><p><strong>A little consistency goes a long way.</strong> Add expenses as they happen for the clearest picture of your spending.</p></div>
+{% endblock %}

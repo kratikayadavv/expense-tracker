@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block breadcrumb %}Transactions{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+    <div><p class="eyebrow">YOUR MONEY JOURNAL</p><h1>Transactions</h1><p class="muted">Every little detail, thoughtfully organized.</p></div>
+    <a class="button button-primary" href="{{ url_for('add_expense') }}"><span class="button-plus">＋</span> Add expense</a>
+</div>
+<section class="panel history-panel">
+    <div class="history-summary"><div><span class="summary-label">Showing {{ expenses|length }} transaction{{ '' if expenses|length == 1 else 's' }}</span><strong>₹{{ filtered_total|currency }}</strong><span class="summary-label">Total for current view</span></div><span class="summary-flower">✿</span></div>
+    <form class="filter-bar" method="get" action="{{ url_for('expenses') }}">
+        <label class="search-field"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Search transactions..." aria-label="Search transactions"></label>
+        <label class="filter-select"><span class="sr-only">Category</span><select name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+        <label class="filter-select"><span class="sr-only">Sort by date</span><select name="sort"><option value="newest" {% if selected_sort != 'oldest' %}selected{% endif %}>Newest first</option><option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest first</option></select></label>
+        <button class="button button-soft filter-button" type="submit">Apply filters</button>
+        {% if search or selected_category or selected_sort == 'oldest' %}<a class="clear-filters" href="{{ url_for('expenses') }}">Clear</a>{% endif %}
+    </form>
+    {% if expenses %}<div class="table-wrap"><table class="data-table expense-table"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>CATEGORY</th><th class="align-right">AMOUNT</th><th class="align-right">ACTIONS</th></tr></thead><tbody>
+        {% for item in expenses %}<tr><td><span class="transaction-cell"><span class="category-mark mark-{{ loop.index0 % 5 }}">{{ item.category[:1] }}</span><strong>{{ item.description }}</strong></span></td><td class="table-muted">{{ item.date }}</td><td><span class="category-pill">{{ item.category }}</span></td><td class="align-right amount-cell">₹{{ item.amount|currency }}</td><td class="align-right action-cell"><a class="action-link" href="{{ url_for('edit_expense', expense_id=item.id) }}">Edit</a><form method="post" action="{{ url_for('delete_expense', expense_id=item.id) }}" class="inline-form" onsubmit="return confirm('Delete this expense? This cannot be undone.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="action-link action-delete" type="submit">Delete</button></form></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><span class="empty-illustration">⌕</span><strong>No transactions found</strong><p>Try a different search or add your first expense.</p><a class="button button-soft" href="{{ url_for('add_expense') }}">Add an expense</a></div>{% endif %}
+</section>
+{% endblock %}

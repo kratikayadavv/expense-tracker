@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading heading-row">
+    <div><p class="eyebrow">YOUR FINANCIAL SNAPSHOT</p><h1>Good to see you, {{ g.user.name.split()[0] }} <span class="heading-spark">✦</span></h1><p class="muted">A clear view of where your money is going.</p></div>
+    <a class="button button-primary" href="{{ url_for('add_expense') }}"><span class="button-plus">＋</span> Add expense</a>
+</div>
+<div class="stats-grid">
+    <article class="stat-card stat-featured"><div class="stat-top"><span class="stat-icon lavender-icon">₹</span><span class="stat-caption">ALL TIME</span></div><p class="stat-label">Total expenses</p><p class="stat-value">₹{{ totals.total|currency }}</p><p class="stat-foot"><span class="soft-dot"></span>Across your account</p></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon pink-icon">↗</span><span class="stat-caption">THIS MONTH</span></div><p class="stat-label">Monthly spending</p><p class="stat-value">₹{{ month_total|currency }}</p><p class="stat-foot">Your current month's total</p></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon peach-icon">▤</span><span class="stat-caption">ACTIVITY</span></div><p class="stat-label">Transactions</p><p class="stat-value">{{ totals.transactions }}</p><p class="stat-foot">Recorded transactions</p></article>
+    <article class="stat-card"><div class="stat-top"><span class="stat-icon mint-icon">✦</span><span class="stat-caption">TOP SPEND</span></div><p class="stat-label">Highest expense</p><p class="stat-value">₹{{ totals.highest|currency }}</p><p class="stat-foot">Your largest single transaction</p></article>
+</div>
+<div class="charts-grid">
+    <section class="panel chart-panel"><div class="panel-heading"><div><h2>Spending overview</h2><p>Monthly activity over the last six months</p></div><span class="panel-tag">6 MONTHS</span></div><div class="chart-wrap chart-wide"><canvas id="monthlyChart" aria-label="Monthly spending bar chart" data-labels='{{ month_labels|tojson|forceescape }}' data-values='{{ month_values|tojson|forceescape }}'></canvas></div></section>
+    <section class="panel chart-panel"><div class="panel-heading"><div><h2>By category</h2><p>How your spending is distributed</p></div><span class="panel-tag">ALL TIME</span></div><div class="chart-wrap chart-donut"><canvas id="categoryChart" aria-label="Category spending chart" data-labels='{{ category_labels|tojson|forceescape }}' data-values='{{ category_values|tojson|forceescape }}'></canvas></div>{% if not category_labels %}<p class="empty-chart">Your category insights will appear here once you add an expense.</p>{% endif %}</section>
+</div>
+<section class="panel recent-panel"><div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest money movements</p></div><a class="text-link" href="{{ url_for('expenses') }}">View all <span>→</span></a></div>
+    {% if recent %}<div class="table-wrap"><table class="data-table"><thead><tr><th>TRANSACTION</th><th>DATE</th><th>CATEGORY</th><th class="align-right">AMOUNT</th></tr></thead><tbody>
+    {% for item in recent %}<tr><td><span class="transaction-cell"><span class="category-mark mark-{{ loop.index0 % 5 }}">{{ item.category[:1] }}</span><strong>{{ item.description }}</strong></span></td><td class="table-muted">{{ item.date }}</td><td><span class="category-pill">{{ item.category }}</span></td><td class="align-right amount-cell">₹{{ item.amount|currency }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><span class="empty-illustration">✿</span><strong>Your story starts here</strong><p>Add your first expense to see your personal insights.</p><a class="button button-soft" href="{{ url_for('add_expense') }}">Add your first expense</a></div>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>{% endblock %}

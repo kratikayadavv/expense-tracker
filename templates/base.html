@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f1ff">
+    <title>{% block title %}Overview{% endblock %} · Petal Finance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% if g.user %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">p</span><span>petal<span class="brand-light">finance</span></span></a>
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="main-nav" aria-label="Main navigation">
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}"><span class="nav-icon">⌂</span>Overview</a>
+            <a class="nav-link {% if request.endpoint in ('expenses', 'add_expense', 'edit_expense') %}active{% endif %}" href="{{ url_for('expenses') }}"><span class="nav-icon">▤</span>Transactions</a>
+            <a class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}"><span class="nav-icon">◎</span>My profile</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="sidebar-note"><span class="note-spark">✦</span><strong>Small steps add up.</strong><p>A little clarity today makes a brighter tomorrow.</p></div>
+            <div class="sidebar-user">
+                <span class="avatar">{{ g.user.name[:1]|upper }}</span>
+                <span class="user-meta"><strong>{{ g.user.name }}</strong><small>Personal account</small></span>
+                <a class="user-settings" href="{{ url_for('profile') }}" aria-label="Profile settings">···</a>
+            </div>
+        </div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar">
+            <div class="breadcrumb">Personal space <span>/</span> <strong>{% block breadcrumb %}Overview{% endblock %}</strong></div>
+            <div class="topbar-actions"><a class="top-profile" href="{{ url_for('profile') }}"><span class="avatar avatar-small">{{ g.user.name[:1]|upper }}</span><span>{{ g.user.name }}</span></a><form method="post" action="{{ url_for('logout') }}" class="logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="logout-button" type="submit">Sign out</button></form></div>
+        </header>
+        <section class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-stack" role="status">
+                    {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss message">×</button></div>{% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+</div>
+{% else %}
+<main class="auth-shell">
+    <a class="brand auth-brand" href="{{ url_for('index') }}"><span class="brand-mark">p</span><span>petal<span class="brand-light">finance</span></span></a>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack auth-flashes" role="status">
+            {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}<button type="button" class="flash-close" aria-label="Dismiss message">×</button></div>{% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+    {% block auth_content %}{% endblock %}
+    <p class="auth-footer">A calmer way to understand your money.</p>
+</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/charts.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

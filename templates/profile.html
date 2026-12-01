@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block breadcrumb %}My profile{% endblock %}
+{% block content %}
+<div class="page-heading"><p class="eyebrow">YOUR PERSONAL SPACE</p><h1>My profile</h1><p class="muted">Manage the details connected to your account.</p></div>
+<section class="panel profile-panel">
+    <div class="profile-intro"><span class="profile-avatar">{{ g.user.name[:1]|upper }}</span><div><h2>{{ g.user.name }}</h2><p>{{ g.user.email }}</p><span class="profile-badge"><span></span> Personal account</span></div></div>
+    <div class="section-divider"></div>
+    <h3>Personal details</h3><p class="form-description">These details are private to your Petal account.</p>
+    <form method="post" class="form-stack profile-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Full name<input type="text" name="name" maxlength="80" value="{{ g.user.name }}" required></label>
+        <label>Email address<input type="email" name="email" maxlength="254" value="{{ g.user.email }}" required></label>
+        <div class="form-actions"><button class="button button-primary" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
+    </form>
+</section>
+{% endblock %}
