@@ -1,6 +1,6 @@
 # Petal Finance — Expense Tracker
 
-Petal Finance is a Flask and SQLite website built from the original command-line expense tracker. It keeps the original date, category, description, and amount fields, and adds private user accounts, expense management, search, filters, and charts.
+Petal Finance is a Flask expense tracker built from the original command-line expense tracker. It keeps the original date, category, description, and amount fields, and adds private user accounts, expense management, search, filters, and charts. It uses SQLite locally and PostgreSQL on Render for persistent data.
 
 ## Requirements
 
@@ -52,9 +52,8 @@ SQLite is ephemeral on Render and is not safe for deployed expense data. This ap
 ### Render settings
 
 1. Push this project to GitHub or GitLab.
-2. In Render, create a **PostgreSQL** database.
-3. Create a **Web Service** and connect the repository.
-4. Use these exact settings:
+2. In Render, create a **Blueprint Instance** from the repository. Render reads `render.yaml` to create the web service and PostgreSQL database.
+3. The Blueprint configures these settings:
 
    | Setting | Value |
    | --- | --- |
@@ -62,18 +61,11 @@ SQLite is ephemeral on Render and is not safe for deployed expense data. This ap
    | Build Command | `pip install -r requirements.txt` |
    | Start Command | `gunicorn app:app` |
    | Health Check Path | `/health` |
-   | Instance Type | Any plan that supports your data needs |
+   | Web service and database plan | Free (preview) |
 
-5. Add these environment variables:
+The Blueprint connects `DATABASE_URL` to the PostgreSQL database and generates `SECRET_KEY` securely. On Render, `SESSION_COOKIE_SECURE` is enabled automatically. Do not set `FLASK_DEBUG=1` in production.
 
-   | Key | Value |
-   | --- | --- |
-   | `DATABASE_URL` | The **Internal Database URL** copied from the Render PostgreSQL database |
-   | `SECRET_KEY` | A long random value, for example generated with `python -c "import secrets; print(secrets.token_hex(32))"` |
-
-On Render, `SESSION_COOKIE_SECURE` is enabled automatically. Do not set `FLASK_DEBUG=1` in production.
-
-Database tables are created automatically during application startup. User accounts and expenses remain in the managed PostgreSQL database across deploys and restarts. Back up the database according to the backup features of the Render PostgreSQL plan.
+Database tables are created automatically during application startup. Free Render PostgreSQL expires 30 days after creation, then becomes inaccessible; Render deletes it after a further 14-day grace period. Upgrade to a paid PostgreSQL plan before expiration to keep user accounts and expenses. Free web services sleep after 15 minutes without traffic. Use paid plans for production and configure backups according to the PostgreSQL plan's features.
 
 ## Tests
 
